@@ -12,22 +12,22 @@ import { CreatorProfileFormData } from '@/types';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
+import TagInput from '@/components/ui/TagInput';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Layout from '@/components/Layout';
+import { Controller } from 'react-hook-form';
 
 const creatorProfileSchema = z.object({
   creatorName: z.string().min(1, 'Creator name is required').max(100, 'Creator name is too long'),
   primaryGame: z.string().optional(),
-  contentTypes: z.string().optional(),
+  contentTypes: z.array(z.string()).optional(),
   youtubeUrl: z.string().url().optional().or(z.literal('')),
   twitchUrl: z.string().url().optional().or(z.literal('')),
   tiktokUrl: z.string().url().optional().or(z.literal('')),
-  followerCounts: z.object({
-    youtube: z.number().optional(),
-    twitch: z.number().optional(),
-    tiktok: z.number().optional(),
-  }).optional(),
+  youtubeFollowers: z.number().optional(),
+  twitchFollowers: z.number().optional(),
+  tiktokFollowers: z.number().optional(),
   aboutMe: z.string().optional(),
   avatarUrl: z.string().url().optional().or(z.literal('')),
 });
@@ -55,6 +55,7 @@ export default function EditCreatorProfilePage() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
     reset,
@@ -73,15 +74,13 @@ export default function EditCreatorProfilePage() {
           reset({
             creatorName: profile.creatorName || '',
             primaryGame: profile.primaryGame || '',
-            contentTypes: profile.contentTypes || '',
+            contentTypes: profile.contentTypes || [],
             youtubeUrl: profile.youtubeUrl || '',
             twitchUrl: profile.twitchUrl || '',
             tiktokUrl: profile.tiktokUrl || '',
-            followerCounts: {
-              youtube: profile.followerCounts?.youtube || undefined,
-              twitch: profile.followerCounts?.twitch || undefined,
-              tiktok: profile.followerCounts?.tiktok || undefined,
-            },
+            youtubeFollowers: profile.youtubeFollowers || undefined,
+            twitchFollowers: profile.twitchFollowers || undefined,
+            tiktokFollowers: profile.tiktokFollowers || undefined,
             aboutMe: profile.aboutMe || '',
             avatarUrl: profile.avatarUrl || '',
           });
@@ -103,21 +102,7 @@ export default function EditCreatorProfilePage() {
   const onSubmit = async (data: CreatorProfileFormData) => {
     setIsLoading(true);
     try {
-      // Process follower counts
-      const followerCounts = {
-        youtube: data.followerCounts?.youtube || undefined,
-        twitch: data.followerCounts?.twitch || undefined,
-        tiktok: data.followerCounts?.tiktok || undefined,
-      };
-
-      const profileData = {
-        ...data,
-        followerCounts: Object.values(followerCounts).some(count => count !== undefined) 
-          ? followerCounts 
-          : undefined,
-      };
-
-      const response = await api.put(`/api/profiles/creator/${userId}`, profileData);
+      const response = await api.put(`/api/profiles/creator/${userId}`, data);
 
       if (response.data?.profile) {
         toast.success('Profile updated successfully!');
@@ -180,22 +165,19 @@ export default function EditCreatorProfilePage() {
               />
 
               {/* Content Types */}
-              <div>
-                <label className="block text-sm font-medium text-gray-300 mb-1">
-                  Content Types
-                </label>
-                <input
-                  {...register('contentTypes')}
-                  className="block w-full px-3 py-2 bg-gray-800 border border-gray-600 rounded-md text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                  placeholder="e.g., Tutorials, Streaming, Montages"
-                />
-                {errors.contentTypes && (
-                  <p className="mt-1 text-sm text-red-400">{errors.contentTypes.message}</p>
+              <Controller
+                control={control}
+                name="contentTypes"
+                render={({ field }) => (
+                  <TagInput
+                    value={field.value || []}
+                    onChange={field.onChange}
+                    label="Content Types"
+                    placeholder="Press enter to add content types (e.g. Tutorials, Streaming)"
+                    error={errors.contentTypes?.message}
+                  />
                 )}
-                <p className="mt-1 text-sm text-gray-400">
-                  Describe the types of content you create (comma separated)
-                </p>
-              </div>
+              />
 
               {/* Social Media Links */}
               <div className="space-y-4">
@@ -229,27 +211,27 @@ export default function EditCreatorProfilePage() {
                 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <Input
-                    {...register('followerCounts.youtube', { valueAsNumber: true })}
+                    {...register('youtubeFollowers', { valueAsNumber: true })}
                     type="number"
                     label="YouTube Subscribers"
                     placeholder="0"
-                    error={errors.followerCounts?.youtube?.message}
+                    error={errors.youtubeFollowers?.message}
                   />
 
                   <Input
-                    {...register('followerCounts.twitch', { valueAsNumber: true })}
+                    {...register('twitchFollowers', { valueAsNumber: true })}
                     type="number"
                     label="Twitch Followers"
                     placeholder="0"
-                    error={errors.followerCounts?.twitch?.message}
+                    error={errors.twitchFollowers?.message}
                   />
 
                   <Input
-                    {...register('followerCounts.tiktok', { valueAsNumber: true })}
+                    {...register('tiktokFollowers', { valueAsNumber: true })}
                     type="number"
                     label="TikTok Followers"
                     placeholder="0"
-                    error={errors.followerCounts?.tiktok?.message}
+                    error={errors.tiktokFollowers?.message}
                   />
                 </div>
               </div>

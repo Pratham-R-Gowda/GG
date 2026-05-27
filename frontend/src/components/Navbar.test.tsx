@@ -3,9 +3,8 @@ import Navbar from './Navbar';
 import * as fc from 'fast-check';
 
 // Mock next-auth
-jest.mock('next-auth/react', () => ({
-  useSession: jest.fn(),
-  signOut: jest.fn(),
+jest.mock('@/lib/authContext', () => ({
+  useAuth: jest.fn(),
 }));
 
 // Mock next/navigation
@@ -30,11 +29,10 @@ jest.mock('next/link', () => {
   };
 });
 
-import { useSession, signOut } from 'next-auth/react';
+import { useAuth } from '@/lib/authContext';
 import { useRouter } from 'next/navigation';
 
-const mockUseSession = useSession as jest.MockedFunction<typeof useSession>;
-const mockSignOut = signOut as jest.MockedFunction<typeof signOut>;
+const mockUseAuth = useAuth as jest.MockedFunction<typeof useAuth>;
 const mockUseRouter = useRouter as jest.MockedFunction<typeof useRouter>;
 
 // Mock router
@@ -75,16 +73,18 @@ describe('Navigation Property Tests', () => {
       };
 
       // Mock session with user data
-      mockUseSession.mockReturnValue({
-        data: {
-          user: {
-            id: userData.userId.toString(),
-            name: userData.name,
-            email: userData.email,
-            role: userData.role,
-          },
-        },
-        status: 'authenticated',
+      mockUseAuth.mockReturnValue({
+        user: {
+          id: userData.userId.toString(),
+          name: userData.name,
+          email: userData.email,
+          role: userData.role,
+        } as any,
+        token: 'mock-token',
+        isLoading: false,
+        login: jest.fn(),
+        logout: jest.fn(),
+        refreshUser: jest.fn(),
       });
 
       const { unmount } = render(<Navbar />);
@@ -154,16 +154,18 @@ describe('Navigation Property Tests', () => {
       role: 'organization' as const,
     };
 
-    mockUseSession.mockReturnValue({
-      data: {
-        user: {
-          id: userData.userId.toString(),
-          name: userData.name,
-          email: userData.email,
-          role: userData.role,
-        },
-      },
-      status: 'authenticated',
+    mockUseAuth.mockReturnValue({
+      user: {
+        id: userData.userId.toString(),
+        name: userData.name,
+        email: userData.email,
+        role: userData.role,
+      } as any,
+      token: 'mock-token',
+      isLoading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      refreshUser: jest.fn(),
     });
 
     const { unmount } = render(<Navbar />);
@@ -231,16 +233,18 @@ describe('Navigation Property Tests', () => {
       role: 'organization' as const,
     };
 
-    mockUseSession.mockReturnValue({
-      data: {
-        user: {
-          id: userData.userId.toString(),
-          name: userData.name,
-          email: userData.email,
-          role: userData.role,
-        },
-      },
-      status: 'authenticated',
+    mockUseAuth.mockReturnValue({
+      user: {
+        id: userData.userId.toString(),
+        name: userData.name,
+        email: userData.email,
+        role: userData.role,
+      } as any,
+      token: 'mock-token',
+      isLoading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      refreshUser: jest.fn(),
     });
 
     const { unmount } = render(<Navbar />);
@@ -270,9 +274,13 @@ describe('Navigation Property Tests', () => {
    * Test unauthenticated state
    */
   test('Property 31b: Unauthenticated users see appropriate navigation', () => {
-    mockUseSession.mockReturnValue({
-      data: null,
-      status: 'unauthenticated',
+    mockUseAuth.mockReturnValue({
+      user: null,
+      token: null,
+      isLoading: false,
+      login: jest.fn(),
+      logout: jest.fn(),
+      refreshUser: jest.fn(),
     });
 
     const { unmount } = render(<Navbar />);

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/authContext';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -21,7 +21,7 @@ interface PlayerProfileData {
 }
 
 export default function PlayerProfilePage() {
-  const { data: session } = useSession();
+  const { user: sessionUser } = useAuth();
   const params = useParams();
   const userId = params.userId as string;
   
@@ -32,8 +32,8 @@ export default function PlayerProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
 
-  const currentUser = session?.user as User | undefined;
-  const isOwner = currentUser?.id === parseInt(userId);
+  const currentUser = sessionUser as User | undefined;
+  const isOwner = currentUser?.id === userId;
 
   const fetchProfile = async () => {
     try {
@@ -188,16 +188,16 @@ export default function PlayerProfilePage() {
                       <span className="text-white ml-2">{profile.primaryGame}</span>
                     </div>
                   )}
-                  {profile.otherGames && (
+                  {profile.games && profile.games.length > 0 && (
                     <div>
                       <span className="text-gray-400">Other Games:</span>
-                      <span className="text-white ml-2">{profile.otherGames}</span>
+                      <span className="text-white ml-2">{profile.games.join(', ')}</span>
                     </div>
                   )}
-                  {profile.roles && (
+                  {profile.roles && profile.roles.length > 0 && (
                     <div>
                       <span className="text-gray-400">Roles:</span>
-                      <span className="text-white ml-2">{profile.roles}</span>
+                      <span className="text-white ml-2">{profile.roles.join(', ')}</span>
                     </div>
                   )}
                   {profile.rank && (
@@ -206,10 +206,10 @@ export default function PlayerProfilePage() {
                       <span className="text-white ml-2">{profile.rank}</span>
                     </div>
                   )}
-                  {profile.languages && (
+                  {profile.languages && profile.languages.length > 0 && (
                     <div>
                       <span className="text-gray-400">Languages:</span>
-                      <span className="text-white ml-2">{profile.languages}</span>
+                      <span className="text-white ml-2">{profile.languages.join(', ')}</span>
                     </div>
                   )}
                 </div>

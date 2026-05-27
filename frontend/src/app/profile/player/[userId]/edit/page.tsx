@@ -12,18 +12,20 @@ import { PlayerProfileFormData } from '@/types';
 import Button from '@/components/ui/Button';
 import Input from '@/components/ui/Input';
 import Select from '@/components/ui/Select';
+import TagInput from '@/components/ui/TagInput';
 import LoadingSpinner from '@/components/ui/LoadingSpinner';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import Layout from '@/components/Layout';
+import { Controller } from 'react-hook-form';
 
 const playerProfileSchema = z.object({
   gamerTag: z.string().min(1, 'Gamer tag is required').max(100, 'Gamer tag is too long'),
   region: z.string().optional(),
   primaryGame: z.string().optional(),
-  otherGames: z.string().optional(),
-  roles: z.string().optional(),
+  games: z.array(z.string()).optional(),
+  roles: z.array(z.string()).optional(),
   rank: z.string().optional(),
-  languages: z.string().optional(),
+  languages: z.array(z.string()).optional(),
   tournamentHistory: z.string().optional(),
   aboutMe: z.string().optional(),
   lookingForTeam: z.boolean().default(false),
@@ -61,6 +63,7 @@ export default function EditPlayerProfilePage() {
 
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
     reset,
@@ -80,10 +83,10 @@ export default function EditPlayerProfilePage() {
             gamerTag: profile.gamerTag || '',
             region: profile.region || '',
             primaryGame: profile.primaryGame || '',
-            otherGames: profile.otherGames || '',
-            roles: profile.roles || '',
+            games: profile.games || [],
+            roles: profile.roles || [],
             rank: profile.rank || '',
-            languages: profile.languages || '',
+            languages: profile.languages || [],
             tournamentHistory: profile.tournamentHistory || '',
             aboutMe: profile.aboutMe || '',
             lookingForTeam: profile.lookingForTeam || false,
@@ -179,19 +182,33 @@ export default function EditPlayerProfilePage() {
               />
 
               {/* Other Games */}
-              <Input
-                {...register('otherGames')}
-                label="Other Games"
-                placeholder="List other games you play (comma separated)"
-                error={errors.otherGames?.message}
+              <Controller
+                control={control}
+                name="games"
+                render={({ field }) => (
+                  <TagInput
+                    value={field.value || []}
+                    onChange={field.onChange}
+                    label="Other Games"
+                    placeholder="Press enter to add games"
+                    error={errors.games?.message}
+                  />
+                )}
               />
 
               {/* Roles */}
-              <Input
-                {...register('roles')}
-                label="Roles/Positions"
-                placeholder="e.g., IGL, Entry Fragger, Support"
-                error={errors.roles?.message}
+              <Controller
+                control={control}
+                name="roles"
+                render={({ field }) => (
+                  <TagInput
+                    value={field.value || []}
+                    onChange={field.onChange}
+                    label="Roles/Positions"
+                    placeholder="e.g. IGL, Entry Fragger, Support"
+                    error={errors.roles?.message}
+                  />
+                )}
               />
 
               {/* Rank */}
@@ -203,11 +220,18 @@ export default function EditPlayerProfilePage() {
               />
 
               {/* Languages */}
-              <Input
-                {...register('languages')}
-                label="Languages"
-                placeholder="Languages you speak (comma separated)"
-                error={errors.languages?.message}
+              <Controller
+                control={control}
+                name="languages"
+                render={({ field }) => (
+                  <TagInput
+                    value={field.value || []}
+                    onChange={field.onChange}
+                    label="Languages"
+                    placeholder="Press enter to add languages"
+                    error={errors.languages?.message}
+                  />
+                )}
               />
 
               {/* Tournament History */}

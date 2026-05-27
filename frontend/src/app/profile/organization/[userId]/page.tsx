@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/authContext';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import api from '@/lib/api';
@@ -17,7 +17,7 @@ interface OrganizationProfileData {
 }
 
 export default function OrganizationProfilePage() {
-  const { data: session } = useSession();
+  const { user: sessionUser } = useAuth();
   const params = useParams();
   const userId = params.userId as string;
   
@@ -25,7 +25,7 @@ export default function OrganizationProfilePage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const currentUser = session?.user as User | undefined;
+  const currentUser = sessionUser as User | undefined;
   const isOwner = currentUser?.id === userId;
 
   useEffect(() => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useAuth } from '@/lib/authContext';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -21,7 +21,7 @@ interface CreatorProfileData {
 }
 
 export default function CreatorProfilePage() {
-  const { data: session } = useSession();
+  const { user: sessionUser } = useAuth();
   const params = useParams();
   const userId = params.userId as string;
   
@@ -32,8 +32,8 @@ export default function CreatorProfilePage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<PortfolioItem | null>(null);
 
-  const currentUser = session?.user as User | undefined;
-  const isOwner = currentUser?.id === parseInt(userId);
+  const currentUser = sessionUser as User | undefined;
+  const isOwner = currentUser?.id === userId;
 
   const fetchProfile = async () => {
     try {
@@ -151,7 +151,7 @@ export default function CreatorProfilePage() {
                   <p className="text-lg text-gray-300 mb-1">{user.name}</p>
                   <div className="flex items-center space-x-4 text-sm text-gray-400 mb-2">
                     {profile.primaryGame && <span>🎮 {profile.primaryGame}</span>}
-                    {profile.contentTypes && <span>📹 {profile.contentTypes}</span>}
+                    {profile.contentTypes && profile.contentTypes.length > 0 && <span>📹 {profile.contentTypes.join(', ')}</span>}
                   </div>
 
                   {/* Social Media Links */}
@@ -165,8 +165,8 @@ export default function CreatorProfilePage() {
                       >
                         <span>📺</span>
                         <span className="text-sm">YouTube</span>
-                        {profile.followerCounts?.youtube && (
-                          <span className="text-xs">({formatFollowerCount(profile.followerCounts.youtube)})</span>
+                        {profile.youtubeFollowers !== undefined && profile.youtubeFollowers > 0 && (
+                          <span className="text-xs">({formatFollowerCount(profile.youtubeFollowers)})</span>
                         )}
                       </a>
                     )}
@@ -179,8 +179,8 @@ export default function CreatorProfilePage() {
                       >
                         <span>📺</span>
                         <span className="text-sm">Twitch</span>
-                        {profile.followerCounts?.twitch && (
-                          <span className="text-xs">({formatFollowerCount(profile.followerCounts.twitch)})</span>
+                        {profile.twitchFollowers !== undefined && profile.twitchFollowers > 0 && (
+                          <span className="text-xs">({formatFollowerCount(profile.twitchFollowers)})</span>
                         )}
                       </a>
                     )}
@@ -193,8 +193,8 @@ export default function CreatorProfilePage() {
                       >
                         <span>🎵</span>
                         <span className="text-sm">TikTok</span>
-                        {profile.followerCounts?.tiktok && (
-                          <span className="text-xs">({formatFollowerCount(profile.followerCounts.tiktok)})</span>
+                        {profile.tiktokFollowers !== undefined && profile.tiktokFollowers > 0 && (
+                          <span className="text-xs">({formatFollowerCount(profile.tiktokFollowers)})</span>
                         )}
                       </a>
                     )}
@@ -228,31 +228,31 @@ export default function CreatorProfilePage() {
               )}
 
               {/* Creator Stats */}
-              {profile.followerCounts && Object.values(profile.followerCounts).some(count => count && count > 0) && (
+              {(profile.youtubeFollowers || profile.twitchFollowers || profile.tiktokFollowers) ? (
                 <div className="bg-gray-800 rounded-lg p-6">
                   <h2 className="text-xl font-semibold text-white mb-4">Audience</h2>
                   <div className="space-y-3">
-                    {profile.followerCounts.youtube && profile.followerCounts.youtube > 0 && (
+                    {profile.youtubeFollowers && profile.youtubeFollowers > 0 ? (
                       <div className="flex justify-between">
                         <span className="text-gray-400">YouTube Subscribers:</span>
-                        <span className="text-white">{formatFollowerCount(profile.followerCounts.youtube)}</span>
+                        <span className="text-white">{formatFollowerCount(profile.youtubeFollowers)}</span>
                       </div>
-                    )}
-                    {profile.followerCounts.twitch && profile.followerCounts.twitch > 0 && (
+                    ) : null}
+                    {profile.twitchFollowers && profile.twitchFollowers > 0 ? (
                       <div className="flex justify-between">
                         <span className="text-gray-400">Twitch Followers:</span>
-                        <span className="text-white">{formatFollowerCount(profile.followerCounts.twitch)}</span>
+                        <span className="text-white">{formatFollowerCount(profile.twitchFollowers)}</span>
                       </div>
-                    )}
-                    {profile.followerCounts.tiktok && profile.followerCounts.tiktok > 0 && (
+                    ) : null}
+                    {profile.tiktokFollowers && profile.tiktokFollowers > 0 ? (
                       <div className="flex justify-between">
                         <span className="text-gray-400">TikTok Followers:</span>
-                        <span className="text-white">{formatFollowerCount(profile.followerCounts.tiktok)}</span>
+                        <span className="text-white">{formatFollowerCount(profile.tiktokFollowers)}</span>
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
-              )}
+              ) : null}
 
               {/* Content Info */}
               <div className="bg-gray-800 rounded-lg p-6">
@@ -264,10 +264,10 @@ export default function CreatorProfilePage() {
                       <span className="text-white ml-2">{profile.primaryGame}</span>
                     </div>
                   )}
-                  {profile.contentTypes && (
+                  {profile.contentTypes && profile.contentTypes.length > 0 && (
                     <div>
                       <span className="text-gray-400">Content Types:</span>
-                      <span className="text-white ml-2">{profile.contentTypes}</span>
+                      <span className="text-white ml-2">{profile.contentTypes.join(', ')}</span>
                     </div>
                   )}
                 </div>
