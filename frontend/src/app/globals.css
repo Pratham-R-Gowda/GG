@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  @apply bg-gg-darker text-gray-100;
+}
+
+@layer base {
+  * {
+    @apply border-gray-700;
+  }
+}
