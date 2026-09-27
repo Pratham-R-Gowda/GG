@@ -67,7 +67,7 @@ export default function CreatorProfilePage() {
     setIsEditModalOpen(true);
   };
 
-  const handleDeleteItem = async (itemId: number) => {
+  const handleDeleteItem = async (itemId: string) => {
     try {
       await api.delete(`/api/portfolio/${itemId}`);
       toast.success('Portfolio item deleted successfully!');

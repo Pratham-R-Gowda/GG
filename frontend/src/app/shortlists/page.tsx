@@ -78,7 +78,7 @@ export default function ShortlistsPage() {
     }
   };
 
-  const handleDeleteShortlist = async (shortlistId: number, name: string) => {
+  const handleDeleteShortlist = async (shortlistId: string, name: string) => {
     if (!window.confirm(`Are you sure you want to delete "${name}"? This will remove all members from the shortlist.`)) {
       return;
     }

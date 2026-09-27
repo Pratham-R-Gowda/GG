@@ -5,7 +5,7 @@ interface PortfolioItemCardProps {
   item: PortfolioItem;
   isOwner?: boolean;
   onEdit?: (item: PortfolioItem) => void;
-  onDelete?: (itemId: number) => void;
+  onDelete?: (itemId: string) => void;
 }
 
 export default function PortfolioItemCard({
