@@ -24,6 +24,18 @@ async function runMigrations(): Promise<void> {
     // Execute the schema SQL
     await query(schemaSql);
 
+    console.log('Executing additional migrations...');
+    const migrationsPath = path.join(__dirname, 'migrations');
+    if (fs.existsSync(migrationsPath)) {
+      const files = fs.readdirSync(migrationsPath).filter(file => file.endsWith('.sql')).sort();
+      for (const file of files) {
+        console.log(`Running migration: ${file}`);
+        const filePath = path.join(migrationsPath, file);
+        const fileSql = fs.readFileSync(filePath, 'utf-8');
+        await query(fileSql);
+      }
+    }
+
     console.log('✅ Database migration completed successfully!');
     console.log('Tables created:');
     console.log('  - users');
